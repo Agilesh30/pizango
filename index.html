@@ -877,4 +877,48 @@ const lg=C.legal||{};if(lg.gstin||lg.fssai){const d=el('div','foot-legal');[['GS
 </style><style>
 /* Headline: no entrance effect, visible straight away */
 body .hero .hero-copy .motion-line>span{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
-</style></body></html>
+</style><style>
+/* Home pizza as a flavour picker */
+.hero .pizza-hero{animation:none}
+.hero .hero-art:hover .pizza-hero .s{transform:rotate(var(--a))}
+.hero .hero-art .pizza-hero .s{transition:transform .3s var(--ease),opacity .3s;outline:none}
+.hero .hero-art .pizza-hero .s.on,.hero .hero-art .pizza-hero .s:focus-visible{transform:rotate(var(--a)) translateY(-18px)}
+.pizza-hero.picked .s:not(.on){opacity:.5}
+/* Info panel sits beside the pizza; the pizza keeps its size */
+.hero .hero-art.picked{z-index:4}
+.slice-card{position:absolute;right:calc(100% - 40px);bottom:4%;z-index:6;width:160px;background:#fff8e9;color:#182b20;border-radius:12px;padding:14px 12px;box-shadow:0 10px 28px #0007;font-size:12px;line-height:1.5;text-align:center}
+.slice-card[hidden]{display:none}
+.slice-card b{display:block;font:800 24px/1 var(--display);text-transform:uppercase;margin:12px 0 6px}
+.slice-card .acts{display:grid;gap:6px;margin-top:10px}
+.slice-card a{padding:9px;border-radius:7px;background:#182b20;color:#fff8e9;font-weight:700}
+.slice-card a+a{background:transparent;color:#182b20;border:1px solid #182b20}
+.slice-card button{position:absolute;top:0;right:2px;border:0;background:none;color:#182b20;font-size:22px;width:32px;height:32px}
+/* Phones have no room at the sides, so the panel goes just under the pizza */
+@media(max-width:760px){.hero .hero-art.picked{margin-bottom:84px}.slice-card{left:50%;right:auto;bottom:auto;top:calc(100% + 6px);transform:translateX(-50%);width:max-content;max-width:92vw;display:flex;align-items:center;gap:8px;padding:8px 36px 8px 12px;text-align:left;font-size:11px}.slice-card b{font-size:18px;margin:0 0 2px}.slice-card .acts{margin:0}.slice-card a+a{display:none}.slice-card button{top:50%;transform:translateY(-50%)}}
+</style>
+<script>
+(function(){
+ const svg=document.getElementById('heroPizza'),art=document.querySelector('.hero-art');if(!svg||!art)return;
+ const slices=[...svg.querySelectorAll('.s')],card=document.createElement('div');
+ card.className='slice-card';card.setAttribute('aria-live','polite');art.append(card);
+ const item=g=>menu.findIndex(m=>m.image===+g.querySelector('image').dataset.slice);
+ function reset(){svg.classList.remove('picked');slices.forEach(g=>g.classList.remove('on'));art.classList.remove('picked');card.hidden=true}
+ function pick(g){
+  const i=item(g),m=menu[i];if(!m)return;
+  art.classList.add('picked');card.hidden=false;svg.classList.add('picked');slices.forEach(x=>x.classList.toggle('on',x===g));
+  const wa='https://wa.me/'+CONFIG.orderWhatsApp+'?text='+encodeURIComponent('Hi Pizzango, I would like to order the '+m.name+'.');
+  card.innerHTML='<div class="info"><b>'+m.short.split(' ')[1]+'</b>'+(m.veg?'Vegetarian':'Non-veg')+' · Spice '+m.spice+'/5 · From ₹'+m.prices[0]+'</div><div class="acts"><a target="_blank" rel="noopener noreferrer" href="'+wa+'">Order</a><a href="#menu">See details</a></div><button type="button" aria-label="Close">×</button>';
+  card.querySelector('button').onclick=reset;
+  card.querySelector('a[href="#menu"]').addEventListener('click',()=>{show(i);const t=document.querySelectorAll('.showcase-thumb')[i];if(t)t.click()});
+ }
+ svg.addEventListener('click',e=>{
+  const r=svg.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+  if(Math.hypot(x,y)>r.width/2)return;
+  pick(slices[Math.round((Math.atan2(x,-y)*180/Math.PI+360)/36)%10]);
+ });
+ svg.setAttribute('role','group');svg.setAttribute('aria-label','Pick a flavour by slice');
+ slices.slice(0,4).forEach(g=>{g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',menu[item(g)].name);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(g)}})});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')reset()});
+ reset();
+})();
+</script></body></html>
